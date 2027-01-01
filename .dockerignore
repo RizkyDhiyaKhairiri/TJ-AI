@@ -1,0 +1,27 @@
+# Git
+.git
+.gitignore
+.github
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Local-only folders
+logs/
+.claude/
+.env
+frontend/
+docs/
+tests/
+scripts/crawl.py
+
+# Local database (rebuilt from dataset during build)
+database/*.db
+
+# Heavy datasets not needed in image
+datasets/raw/archive_old_crawls/
+datasets/processed/
