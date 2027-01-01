@@ -1224,7 +1224,7 @@ const API_BASE = (typeof window.TJAI_API_URL !== 'undefined' && window.TJAI_API_
     ? window.TJAI_API_URL
     : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://localhost:8601'
-        : 'https://tj-ai-api.up.railway.app');  // ganti dengan URL Railway setelah deploy
+        : 'https://tj-ai.fly.dev');
 
 /** Render markdown ringan: **bold** → <strong>, \n → <br> */
 function renderMd(text) {
