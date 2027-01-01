@@ -1,0 +1,28 @@
+{
+  "timestamp": "20261231_075834",
+  "sumber": [
+    "tweets_raw_2026_agu.csv",
+    "tweets_raw_2026_apr.csv",
+    "tweets_raw_2026_des.csv",
+    "tweets_raw_2026_feb.csv",
+    "tweets_raw_2026_jan.csv",
+    "tweets_raw_2026_jul.csv",
+    "tweets_raw_2026_jun.csv",
+    "tweets_raw_2026_mar.csv",
+    "tweets_raw_2026_mei.csv",
+    "tweets_raw_2026_nov.csv",
+    "tweets_raw_2026_okt.csv",
+    "tweets_raw_2026_sep.csv"
+  ],
+  "jumlah_tweet_unik": 238,
+  "memenuhi_minimum_uas": true,
+  "minimum_uas": 200,
+  "distribusi_sentimen": {
+    "positif": 22,
+    "netral": 155,
+    "negatif": 61
+  },
+  "jumlah_tagar": 61,
+  "database": "C:\\rizky\\TJ-AI\\database\\tj_ai.db",
+  "file_processed": "tweets_processed.csv"
+}

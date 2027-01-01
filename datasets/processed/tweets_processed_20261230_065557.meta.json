@@ -1,0 +1,20 @@
+{
+  "timestamp": "20261230_065557",
+  "sumber": [
+    "tweets_raw_20261229_150911.csv",
+    "tweets_raw_20261229_150955.csv",
+    "tweets_raw_20261229_151451.csv",
+    "tweets_raw_20261229_210225.csv"
+  ],
+  "jumlah_tweet_unik": 221,
+  "memenuhi_minimum_uas": true,
+  "minimum_uas": 200,
+  "distribusi_sentimen": {
+    "positif": 9,
+    "netral": 74,
+    "negatif": 138
+  },
+  "jumlah_tagar": 48,
+  "database": "C:\\rizky\\TJ-AI\\database\\tj_ai.db",
+  "file_processed": "tweets_processed.csv"
+}

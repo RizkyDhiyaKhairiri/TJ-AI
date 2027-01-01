@@ -1,0 +1,27 @@
+{
+  "jumlah_tweet": 20,
+  "waktu_crawl": "2026-12-31T00:54:31.382160+00:00",
+  "keywords": [
+    "TransJakarta",
+    "busway",
+    "halte TransJakarta",
+    "koridor TransJakarta",
+    "bus TransJakarta terlambat",
+    "TransJakarta gangguan",
+    "TransJakarta padat",
+    "TransJakarta macet",
+    "TransJakarta mogok",
+    "TransJakarta rusak",
+    "TransJakarta mogok di jalan",
+    "TransJakarta mogok di halte",
+    "busway rusak",
+    "busway mogok",
+    "busway macet",
+    "busway gangguan",
+    "busway padat",
+    "busway terlambat",
+    "busway mogok di jalan",
+    "busway mogok di halte"
+  ],
+  "file_csv": "C:\\rizky\\TJ-AI\\datasets\\raw\\tweets_raw_2026_jun.csv"
+}

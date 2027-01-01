@@ -1,0 +1,14 @@
+{
+  "jumlah_tweet": 50,
+  "waktu_crawl": "2026-12-30T11:22:39.908706+00:00",
+  "keywords": [
+    "TransJakarta",
+    "busway",
+    "halte TransJakarta",
+    "koridor TransJakarta",
+    "bus TransJakarta terlambat",
+    "TransJakarta gangguan",
+    "TransJakarta padat"
+  ],
+  "file_csv": "C:\\rizky\\TJ-AI\\datasets\\raw\\tweets_raw_2026_okt_1.csv"
+}

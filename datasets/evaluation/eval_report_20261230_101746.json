@@ -1,0 +1,639 @@
+{
+  "ringkasan": {
+    "timestamp": "2026-12-30T10:17:46.053423",
+    "total_soal": 33,
+    "dasar": {
+      "soal": 10,
+      "benar": 10,
+      "akurasi": 100.0
+    },
+    "menengah": {
+      "soal": 14,
+      "benar": 14,
+      "akurasi": 100.0
+    },
+    "lanjut": {
+      "soal": 6,
+      "benar": 6,
+      "akurasi": 100.0
+    },
+    "grup": {
+      "soal": 3,
+      "benar": 3,
+      "akurasi": 100.0
+    },
+    "keseluruhan": {
+      "benar": 33,
+      "akurasi": 100.0
+    }
+  },
+  "detail": [
+    {
+      "id": "D01",
+      "pertanyaan": "Berapa jumlah tweet tentang TransJakarta?",
+      "tingkat": "dasar",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets",
+      "params_mesin": [],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets",
+      "params_acuan": [],
+      "mesin_error": ""
+    },
+    {
+      "id": "D02",
+      "pertanyaan": "Tampilkan 5 tweet terbaru",
+      "tingkat": "dasar",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY tanggal DESC LIMIT ?",
+      "params_mesin": [
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY tanggal DESC LIMIT ?",
+      "params_acuan": [
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D03",
+      "pertanyaan": "Tampilkan 5 tweet terlama",
+      "tingkat": "dasar",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY tanggal ASC LIMIT ?",
+      "params_mesin": [
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY tanggal ASC LIMIT ?",
+      "params_acuan": [
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D04",
+      "pertanyaan": "Tampilkan 5 tweet dengan like terbanyak",
+      "tingkat": "dasar",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY jumlah_like DESC LIMIT ?",
+      "params_mesin": [
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY jumlah_like DESC LIMIT ?",
+      "params_acuan": [
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D05",
+      "pertanyaan": "Berapa jumlah tweet negatif?",
+      "tingkat": "dasar",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ?",
+      "params_mesin": [
+        "negatif"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ?",
+      "params_acuan": [
+        "negatif"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D06",
+      "pertanyaan": "Berapa tweet positif?",
+      "tingkat": "dasar",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ?",
+      "params_mesin": [
+        "positif"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ?",
+      "params_acuan": [
+        "positif"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D07",
+      "pertanyaan": "Tampilkan 5 tweet negatif",
+      "tingkat": "dasar",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? LIMIT ?",
+      "params_mesin": [
+        "negatif",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? LIMIT ?",
+      "params_acuan": [
+        "negatif",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D08",
+      "pertanyaan": "Berapa tweet tentang keterlambatan?",
+      "tingkat": "dasar",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ?",
+      "params_mesin": [
+        "%telat%"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ?",
+      "params_acuan": [
+        "%telat%"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D09",
+      "pertanyaan": "Tampilkan 10 tweet dengan retweet terbanyak",
+      "tingkat": "dasar",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY jumlah_retweet DESC LIMIT ?",
+      "params_mesin": [
+        10
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets ORDER BY jumlah_retweet DESC LIMIT ?",
+      "params_acuan": [
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "D10",
+      "pertanyaan": "Berapa total tweet yang ada?",
+      "tingkat": "dasar",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets",
+      "params_mesin": [],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets",
+      "params_acuan": [],
+      "mesin_error": ""
+    },
+    {
+      "id": "M01",
+      "pertanyaan": "Berapa tweet negatif tentang TransJakarta?",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ? AND sentimen = ?",
+      "params_mesin": [
+        "%transjakarta%",
+        "negatif"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ? AND sentimen = ?",
+      "params_acuan": [
+        "%transjakarta%",
+        "negatif"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M02",
+      "pertanyaan": "Tampilkan 5 tweet negatif tentang TransJakarta dengan like terbanyak",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? AND sentimen = ? ORDER BY jumlah_like DESC LIMIT ?",
+      "params_mesin": [
+        "%transjakarta%",
+        "negatif",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? AND sentimen = ? ORDER BY jumlah_like DESC LIMIT ?",
+      "params_acuan": [
+        "%transjakarta%",
+        "negatif",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M03",
+      "pertanyaan": "Hitung tweet negatif kemarin",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal = ?",
+      "params_mesin": [
+        "negatif",
+        "2026-12-29"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal = ?",
+      "params_acuan": [
+        "negatif",
+        "2026-12-29"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M04",
+      "pertanyaan": "Tampilkan 10 tweet negatif minggu ini",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ? LIMIT ?",
+      "params_mesin": [
+        "negatif",
+        "2026-12-28",
+        "2026-12-30",
+        10
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ? LIMIT ?",
+      "params_acuan": [
+        "negatif",
+        "2026-12-28",
+        "2026-12-30",
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M05",
+      "pertanyaan": "Berapa tweet positif bulan ini?",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ?",
+      "params_mesin": [
+        "positif",
+        "2026-12-01",
+        "2026-12-30"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ?",
+      "params_acuan": [
+        "positif",
+        "2026-12-01",
+        "2026-12-30"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M06",
+      "pertanyaan": "Tampilkan 5 tweet keluhan terbaru",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? ORDER BY tanggal DESC LIMIT ?",
+      "params_mesin": [
+        "negatif",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? ORDER BY tanggal DESC LIMIT ?",
+      "params_acuan": [
+        "negatif",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M07",
+      "pertanyaan": "Tampilkan 5 tweet pujian dengan like terbanyak",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? ORDER BY jumlah_like DESC LIMIT ?",
+      "params_mesin": [
+        "positif",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen = ? ORDER BY jumlah_like DESC LIMIT ?",
+      "params_acuan": [
+        "positif",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M08",
+      "pertanyaan": "tagar apa yang paling sering digunakan",
+      "tingkat": "menengah",
+      "intent": "TOP",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT tg.tagar, COUNT(*) AS jumlah FROM tagar tg JOIN tweets t ON tg.id_tweet = t.id GROUP BY tg.tagar ORDER BY jumlah DESC LIMIT ?",
+      "params_mesin": [
+        10
+      ],
+      "sql_acuan": "SELECT tg.tagar, COUNT(*) AS jumlah FROM tagar tg JOIN tweets t ON tg.id_tweet = t.id GROUP BY tg.tagar ORDER BY jumlah DESC LIMIT ?",
+      "params_acuan": [
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M09",
+      "pertanyaan": "akun mana yang paling sering membahas TransJakarta",
+      "tingkat": "menengah",
+      "intent": "TOP",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT akun, COUNT(*) AS jumlah_tweet FROM tweets WHERE teks LIKE ? GROUP BY akun ORDER BY jumlah_tweet DESC LIMIT ?",
+      "params_mesin": [
+        "%transjakarta%",
+        10
+      ],
+      "sql_acuan": "SELECT akun, COUNT(*) AS jumlah_tweet FROM tweets WHERE teks LIKE ? GROUP BY akun ORDER BY jumlah_tweet DESC LIMIT ?",
+      "params_acuan": [
+        "%transjakarta%",
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M10",
+      "pertanyaan": "Berapa tweet tentang gangguan?",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ?",
+      "params_mesin": [
+        "%gangguan%"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ?",
+      "params_acuan": [
+        "%gangguan%"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M11",
+      "pertanyaan": "Tampilkan 5 tweet tentang halte TransJakarta",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? LIMIT ?",
+      "params_mesin": [
+        "%halte%",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? LIMIT ?",
+      "params_acuan": [
+        "%halte%",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M12",
+      "pertanyaan": "Berapa tweet netral minggu ini?",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ?",
+      "params_mesin": [
+        "netral",
+        "2026-12-28",
+        "2026-12-30"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen = ? AND tanggal >= ? AND tanggal <= ?",
+      "params_acuan": [
+        "netral",
+        "2026-12-28",
+        "2026-12-30"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M13",
+      "pertanyaan": "Tampilkan 5 tweet tentang kepadatan",
+      "tingkat": "menengah",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? LIMIT ?",
+      "params_mesin": [
+        "%penuh%",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? LIMIT ?",
+      "params_acuan": [
+        "%penuh%",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "M14",
+      "pertanyaan": "Berapa tweet positif tentang busway?",
+      "tingkat": "menengah",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ? AND sentimen = ?",
+      "params_mesin": [
+        "%transjakarta%",
+        "positif"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE teks LIKE ? AND sentimen = ?",
+      "params_acuan": [
+        "%transjakarta%",
+        "positif"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L01",
+      "pertanyaan": "Berapa tweet positif atau netral minggu ini?",
+      "tingkat": "lanjut",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen IN (?, ?) AND tanggal >= ? AND tanggal <= ?",
+      "params_mesin": [
+        "positif",
+        "netral",
+        "2026-12-28",
+        "2026-12-30"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen IN (?, ?) AND tanggal >= ? AND tanggal <= ?",
+      "params_acuan": [
+        "positif",
+        "netral",
+        "2026-12-28",
+        "2026-12-30"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L02",
+      "pertanyaan": "Tampilkan tweet yang bukan keluhan",
+      "tingkat": "lanjut",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen != ? LIMIT ?",
+      "params_mesin": [
+        "negatif",
+        10
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen != ? LIMIT ?",
+      "params_acuan": [
+        "negatif",
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L03",
+      "pertanyaan": "Tampilkan lima tweet terlama tentang busway",
+      "tingkat": "lanjut",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? ORDER BY tanggal ASC LIMIT ?",
+      "params_mesin": [
+        "%transjakarta%",
+        5
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? ORDER BY tanggal ASC LIMIT ?",
+      "params_acuan": [
+        "%transjakarta%",
+        5
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L04",
+      "pertanyaan": "Berapa tweet positif atau negatif?",
+      "tingkat": "lanjut",
+      "intent": "HITUNG",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen IN (?, ?)",
+      "params_mesin": [
+        "positif",
+        "negatif"
+      ],
+      "sql_acuan": "SELECT COUNT(*) AS jumlah FROM tweets WHERE sentimen IN (?, ?)",
+      "params_acuan": [
+        "positif",
+        "negatif"
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L05",
+      "pertanyaan": "Tampilkan 10 tweet bukan pujian terbaru",
+      "tingkat": "lanjut",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen != ? ORDER BY tanggal DESC LIMIT ?",
+      "params_mesin": [
+        "positif",
+        10
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE sentimen != ? ORDER BY tanggal DESC LIMIT ?",
+      "params_acuan": [
+        "positif",
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "L06",
+      "pertanyaan": "Tampilkan tiga tweet negatif terlama tentang TransJakarta",
+      "tingkat": "lanjut",
+      "intent": "TAMPIL",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? AND sentimen = ? ORDER BY tanggal ASC LIMIT ?",
+      "params_mesin": [
+        "%transjakarta%",
+        "negatif",
+        3
+      ],
+      "sql_acuan": "SELECT id, tanggal, akun, teks, jumlah_like, jumlah_retweet, jumlah_balasan, sentimen FROM tweets WHERE teks LIKE ? AND sentimen = ? ORDER BY tanggal ASC LIMIT ?",
+      "params_acuan": [
+        "%transjakarta%",
+        "negatif",
+        3
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "G01",
+      "pertanyaan": "kelompokkan tweet berdasarkan sentimen",
+      "tingkat": "grup",
+      "intent": "GROUP",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT sentimen, COUNT(*) AS jumlah FROM tweets GROUP BY sentimen ORDER BY jumlah DESC LIMIT ?",
+      "params_mesin": [
+        10
+      ],
+      "sql_acuan": "SELECT sentimen, COUNT(*) AS jumlah FROM tweets GROUP BY sentimen ORDER BY jumlah DESC LIMIT ?",
+      "params_acuan": [
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "G02",
+      "pertanyaan": "distribusi tweet per tanggal",
+      "tingkat": "grup",
+      "intent": "GROUP",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT tanggal, COUNT(*) AS jumlah FROM tweets GROUP BY tanggal ORDER BY jumlah DESC LIMIT ?",
+      "params_mesin": [
+        10
+      ],
+      "sql_acuan": "SELECT tanggal, COUNT(*) AS jumlah FROM tweets GROUP BY tanggal ORDER BY jumlah DESC LIMIT ?",
+      "params_acuan": [
+        10
+      ],
+      "mesin_error": ""
+    },
+    {
+      "id": "G03",
+      "pertanyaan": "sebaran tweet per akun",
+      "tingkat": "grup",
+      "intent": "GROUP",
+      "benar": true,
+      "keterangan": "BENAR",
+      "sql_mesin": "SELECT akun, COUNT(*) AS jumlah FROM tweets GROUP BY akun ORDER BY jumlah DESC LIMIT ?",
+      "params_mesin": [
+        10
+      ],
+      "sql_acuan": "SELECT akun, COUNT(*) AS jumlah FROM tweets GROUP BY akun ORDER BY jumlah DESC LIMIT ?",
+      "params_acuan": [
+        10
+      ],
+      "mesin_error": ""
+    }
+  ]
+}

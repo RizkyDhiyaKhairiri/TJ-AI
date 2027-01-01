@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚌 TJ-AI — Asisten Informasi TransJakarta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        night:  { DEFAULT: '#1e293b', 800: '#1e3a5f', 700: '#1d4ed8', 600: '#2563eb' },
+                        royal:  { DEFAULT: '#2563eb', light: '#3b82f6', glow: 'rgba(37,99,235,0.25)' },
+                        tj:     { DEFAULT: '#2563eb', light: '#3b82f6', dim: 'rgba(37,99,235,0.12)' },
+                        frost:  { DEFAULT: '#1e293b', muted: '#64748b' },
+                        glass:  { DEFAULT: 'rgba(255,255,255,0.75)', border: 'rgba(37,99,235,0.15)' },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ── Reset & base ──────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background: #f0f4ff; color: #1e293b; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; transition: background .35s, color .35s; }
+
+        /* ══════════════════════════════════════════════════════════════
+           DARK MODE
+        ══════════════════════════════════════════════════════════════ */
+        html.dark body { background: #0a0f1e; color: #e2e8f0; }
+
+        /* Landing background */
+        html.dark #landingPage { background: linear-gradient(170deg,#0d1a3a 0%,#0a0f1e 55%,#0c1428 100%) !important; }
+
+        /* City grid */
+        html.dark .city-grid::before {
+            background-image:
+                linear-gradient(rgba(37,99,235,.10) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,99,235,.10) 1px, transparent 1px);
+        }
+        html.dark .city-grid::after {
+            background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(37,99,235,.28) 0%, transparent 70%),
+                        radial-gradient(ellipse 45% 40% at 85% 85%, rgba(59,130,246,.12) 0%, transparent 60%);
+        }
+
+        /* Glass card */
+        html.dark .glass-card {
+            background: rgba(15,23,42,0.85);
+            border: 1px solid rgba(37,99,235,0.18);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        }
+
+        /* Gradient text */
+        html.dark .grad-text {
+            background: linear-gradient(135deg, #e2e8f0 20%, #93c5fd 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        /* Chat surface */
+        html.dark .chat-surface { background: linear-gradient(160deg,#0d1a3a 0%,#0a0f1e 50%,#0c1428 100%); }
+
+        /* Chat header */
+        html.dark .chat-header {
+            background: rgba(10,15,30,0.92);
+            border-bottom: 1px solid rgba(37,99,235,0.14);
+        }
+
+        /* Sidebar */
+        html.dark .chat-sidebar {
+            background: rgba(10,15,30,0.65);
+            border-right: 1px solid rgba(37,99,235,0.10);
+        }
+
+        /* Input wrap */
+        html.dark .chat-input-wrap {
+            background: linear-gradient(to top,#0a0f1e 70%,rgba(10,15,30,.85) 90%,transparent);
+            border-top: 1px solid rgba(37,99,235,0.08);
+        }
+
+        /* Input glass */
+        html.dark .input-glass {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(37,99,235,0.22);
+        }
+        html.dark .input-glass:focus-within {
+            border-color: rgba(37,99,235,.70);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.20);
+            background: rgba(255,255,255,0.09);
+        }
+        html.dark .input-glass input { color: #e2e8f0; }
+        html.dark .input-glass input::placeholder { color: rgba(148,163,184,0.45); }
+
+        /* Bubbles */
+        html.dark .bubble-ai {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(37,99,235,0.14);
+            box-shadow: none;
+        }
+
+        /* Tweet card */
+        html.dark .tweet-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(37,99,235,0.14);
+        }
+        html.dark .tweet-card:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(37,99,235,0.30);
+        }
+
+        /* Prompt chip */
+        html.dark .prompt-chip {
+            background: rgba(255,255,255,0.055);
+            border: 1px solid rgba(37,99,235,0.18);
+        }
+        html.dark .prompt-chip:hover {
+            background: rgba(37,99,235,.20);
+            border-color: rgba(37,99,235,.50);
+            box-shadow: 0 6px 20px rgba(37,99,235,.22);
+        }
+        html.dark .prompt-chip:hover .chip-icon { background: rgba(37,99,235,.30); color: #93c5fd; }
+        html.dark .prompt-chip:hover .chip-text { color: #e2e8f0; }
+        html.dark .prompt-chip.active {
+            background: rgba(37,99,235,.22);
+            border-color: rgba(37,99,235,.55);
+        }
+        html.dark .prompt-chip.active .chip-icon { background: rgba(37,99,235,.38); color: #93c5fd; }
+        html.dark .prompt-chip.active .chip-text { color: #e2e8f0; }
+        html.dark .chip-icon { background: rgba(255,255,255,0.08); color: #93c5fd; }
+        html.dark .chip-text { color: #cbd5e1; }
+
+        /* History items */
+        html.dark .history-item:hover { background: rgba(37,99,235,0.14); border-color: rgba(37,99,235,0.22); }
+        html.dark .history-item.active { background: rgba(37,99,235,.22); border-color: rgba(37,99,235,.40); }
+
+        /* Scrollbar */
+        html.dark ::-webkit-scrollbar-thumb { background: rgba(37,99,235,0.25); }
+        html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(37,99,235,0.42); }
+
+        /* Modal backdrop */
+        html.dark .modal-backdrop { background: rgba(5,10,25,0.80); }
+
+        /* Misc hover bg overrides */
+        html.dark .hover-blue-50:hover { background: rgba(37,99,235,0.12) !important; }
+
+        /* Stat divider */
+        html.dark .stat-divider { background: rgba(37,99,235,0.18) !important; }
+
+        /* Nav text in landing dark */
+        html.dark #landingPage .text-night-DEFAULT { color: #e2e8f0 !important; }
+
+        /* Frost tokens in dark */
+        html.dark { --frost-default: #e2e8f0; --frost-muted: #94a3b8; }
+
+        /* Blue-50 backgrounds in modals/guide */
+        html.dark .bg-blue-50\/60 { background: rgba(37,99,235,0.10) !important; }
+        html.dark .border-blue-100 { border-color: rgba(37,99,235,0.18) !important; }
+        html.dark .bg-blue-200 { background: rgba(37,99,235,0.20) !important; }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(37,99,235,0.18);
+            background: rgba(255,255,255,0.65);
+            color: #2563eb;
+            cursor: pointer;
+            transition: background .22s, border-color .22s, transform .18s, box-shadow .22s;
+            flex-shrink: 0;
+        }
+        .theme-toggle:hover { background: #fff; border-color: rgba(37,99,235,0.45); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,99,235,0.18); }
+        html.dark .theme-toggle { background: rgba(255,255,255,0.06); border-color: rgba(37,99,235,0.28); color: #93c5fd; }
+        html.dark .theme-toggle:hover { background: rgba(37,99,235,0.18); border-color: rgba(37,99,235,0.50); }
+
+        /* ── Page transitions ──────────────────────────────────────── */
+        #landingPage, #chatPage {
+            transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
+        }
+        #landingPage.page-exit  { opacity: 0; transform: translateY(-20px) scale(0.98); pointer-events: none; }
+        #chatPage               { opacity: 0; transform: translateY(24px); pointer-events: none; }
+        #chatPage.page-enter    { opacity: 1; transform: translateY(0);     pointer-events: auto; }
+
+        /* ── City grid background ──────────────────────────────────── */
+        .city-grid {
+            position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+        }
+        .city-grid::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(37,99,235,.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,99,235,.12) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 100%);
+        }
+        .city-grid::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(37,99,235,.20) 0%, transparent 70%),
+                        radial-gradient(ellipse 45% 40% at 85% 85%, rgba(59,130,246,.14) 0%, transparent 60%);
+        }
+
+        /* ── Glassmorphism card ────────────────────────────────────── */
+        .glass-card {
+            background: rgba(255,255,255,0.92);
+            border: 1px solid rgba(37,99,235,0.14);
+            backdrop-filter: blur(16px) saturate(1.4);
+            -webkit-backdrop-filter: blur(16px) saturate(1.4);
+            box-shadow: 0 8px 30px rgba(30,58,138,0.08);
+        }
+
+        /* ── Gradient text ─────────────────────────────────────────── */
+        .grad-text {
+            background: linear-gradient(135deg, #0f172a 25%, #1e40af 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .accent-text {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Primary button (blue) ─────────────────────────────────── */
+        .btn-primary {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            border: none; color: #fff;
+            box-shadow: 0 4px 16px rgba(37,99,235,.28);
+            transition: transform .22s cubic-bezier(.4,0,.2,1),
+                        box-shadow .22s cubic-bezier(.4,0,.2,1),
+                        filter .22s;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,.25) 0%, transparent 60%);
+            opacity: 0; transition: opacity .22s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(37,99,235,.4); filter: brightness(1.06); }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+
+        .btn-ghost {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(37,99,235,0.25);
+            color: #1e40af;
+            transition: background .2s, border-color .2s, color .2s, transform .2s;
+        }
+        .btn-ghost:hover { background: #ffffff; border-color: rgba(37,99,235,0.5); color: #1e3a8a; transform: translateY(-1px); }
+        .btn-ghost:active { transform: translateY(0); }
+
+        /* ── Mascot pulse ring (landing) ───────────────────────────── */
+        @keyframes ring-out {
+            0%   { transform: scale(.88); opacity: .5; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+        .mascot-ring-anim {
+            position: absolute; inset: -12px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(37,99,235,.35); pointer-events: none;
+        }
+        .mascot-ring-anim:nth-child(1) { animation: ring-out 2.6s ease-out infinite; }
+        .mascot-ring-anim:nth-child(2) { animation: ring-out 2.6s ease-out .9s infinite; }
+
+        /* ── Mascot float ──────────────────────────────────────────── */
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+        .animate-float { animation: float 3.6s ease-in-out infinite; }
+
+        @keyframes antenna-pulse {
+            0%,100% { opacity:.6; transform:scale(1); }
+            50%      { opacity:1; transform:scale(1.5); }
+        }
+        .antenna-glow { transform-origin: 50px 10px; animation: antenna-pulse 2s ease-in-out infinite; }
+
+        /* ── Landing stagger ───────────────────────────────────────── */
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .rise { opacity: 0; animation: rise .72s cubic-bezier(.2,.8,.2,1) forwards; }
+        .rise-1 { animation-delay: .08s; }
+        .rise-2 { animation-delay: .20s; }
+        .rise-3 { animation-delay: .34s; }
+        .rise-4 { animation-delay: .48s; }
+        .rise-5 { animation-delay: .62s; }
+        .rise-6 { animation-delay: .76s; }
+
+        /* ── Stat counter pulse ────────────────────────────────────── */
+        @keyframes count-in {
+            from { opacity: 0; transform: scale(.85) translateY(10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .stat-card { animation: count-in .55s cubic-bezier(.2,.8,.2,1) both; }
+        .stat-card:nth-child(1) { animation-delay: .55s; }
+        .stat-card:nth-child(2) { animation-delay: .68s; }
+        .stat-card:nth-child(3) { animation-delay: .81s; }
+
+        /* ── Chat typing dots ──────────────────────────────────────── */
+        @keyframes typing-bounce {
+            0%,80%,100% { transform: translateY(0); opacity: .4; }
+            40%          { transform: translateY(-6px); opacity: 1; }
+        }
+        .typing-dot { animation: typing-bounce 1.3s infinite ease-in-out; }
+        .typing-dot:nth-child(2) { animation-delay: .18s; }
+        .typing-dot:nth-child(3) { animation-delay: .36s; }
+
+        /* ── Message fade-in ───────────────────────────────────────── */
+        @keyframes msg-in {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .msg-in { animation: msg-in .38s cubic-bezier(.2,.8,.2,1) forwards; }
+
+        /* ── Mascot typing pulse ───────────────────────────────────── */
+        @keyframes mascot-pulse {
+            0%  { box-shadow: 0 0 0 0 rgba(37,99,235,.45); }
+            70% { box-shadow: 0 0 0 10px rgba(37,99,235,0); }
+            100%{ box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+        }
+        .mascot-typing { animation: mascot-pulse 1.4s infinite; }
+
+        /* ── Send ripple ───────────────────────────────────────────── */
+        @keyframes send-ripple {
+            0%   { transform: scale(1); opacity: .5; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .ripple-active { animation: send-ripple .5s ease-out forwards; }
+
+        /* ── Chat surface ──────────────────────────────────────────── */
+        .chat-surface {
+            background: linear-gradient(160deg, #f6f9ff 0%, #f0f4ff 55%, #e8effc 100%);
+        }
+        .chat-header {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(24px) saturate(1.5);
+            border-bottom: 1px solid rgba(37,99,235,0.12);
+        }
+        .chat-sidebar {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border-right: 1px solid rgba(37,99,235,0.10);
+        }
+        .chat-input-wrap {
+            background: linear-gradient(to top, #f0f4ff 70%, rgba(240,244,255,0.85) 90%, transparent);
+            border-top: 1px solid rgba(37,99,235,0.08);
+        }
+
+        /* ── Stat card hover ────────────────────────────────────────── */
+        .stat-card {
+            cursor: default;
+            transition: transform .25s cubic-bezier(.2,.8,.2,1);
+        }
+        .stat-card:hover { transform: scale(1.06); }
+        .input-glass {
+            background: rgba(255,255,255,0.90);
+            border: 1px solid rgba(37,99,235,0.18);
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+        .input-glass:focus-within {
+            border-color: rgba(37,99,235,.65);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+            background: rgba(255,255,255,1);
+        }
+
+        /* ── AI message bubble ─────────────────────────────────────── */
+        .bubble-ai {
+            background: rgba(255,255,255,0.90);
+            border: 1px solid rgba(37,99,235,0.12);
+            box-shadow: 0 2px 12px rgba(30,58,138,0.07);
+        }
+        /* ── User message bubble ───────────────────────────────────── */
+        .bubble-user {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            box-shadow: 0 4px 20px rgba(37,99,235,.30);
+        }
+
+        /* ── Tweet card ────────────────────────────────────────────── */
+        .tweet-card {
+            background: rgba(240,244,255,0.75);
+            border: 1px solid rgba(37,99,235,0.12);
+            transition: background .22s, border-color .22s, transform .22s;
+        }
+        .tweet-card:hover {
+            background: rgba(255,255,255,0.95);
+            border-color: rgba(37,99,235,0.28);
+            transform: translateY(-2px);
+        }
+
+        /* ── Prompt chip ───────────────────────────────────────────── */
+        .prompt-chip {
+            background: rgba(255,255,255,0.80);
+            border: 1px solid rgba(37,99,235,0.16);
+            transition: background .22s, border-color .22s, transform .22s, box-shadow .22s;
+        }
+        .prompt-chip:hover {
+            background: rgba(37,99,235,.08);
+            border-color: rgba(37,99,235,.45);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(37,99,235,.18);
+        }
+        .prompt-chip:hover .chip-icon {
+            background: rgba(37,99,235,.15);
+            color: #2563eb;
+        }
+        .prompt-chip:hover .chip-text {
+            color: #1e3a8a;
+        }
+        .prompt-chip.active {
+            background: rgba(37,99,235,.10);
+            border-color: rgba(37,99,235,.55);
+            box-shadow: 0 0 0 2px rgba(37,99,235,.20), 0 6px 20px rgba(37,99,235,.14);
+        }
+        .prompt-chip.active .chip-icon {
+            background: rgba(37,99,235,.20);
+            color: #2563eb;
+        }
+        .prompt-chip.active .chip-text {
+            color: #1e3a8a;
+        }
+        .chip-icon {
+            background: rgba(37,99,235,0.08);
+            color: #3b82f6;
+            transition: background .22s, color .22s;
+        }
+        .chip-text {
+            color: #334155;
+            transition: color .22s;
+        }
+
+        /* ── History item ──────────────────────────────────────────── */
+        .history-item {
+            transition: background .18s, border-color .18s;
+            border: 1px solid transparent;
+        }
+        .history-item:hover { background: rgba(37,99,235,0.07); border-color: rgba(37,99,235,0.14); }
+        .history-item.active { background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.30); }
+
+        /* ── Scrollbar ─────────────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(37,99,235,0.18); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(37,99,235,0.32); }
+
+        /* ── Guide modal ───────────────────────────────────────────── */
+        .modal-backdrop {
+            background: rgba(30,41,59,0.45);
+            backdrop-filter: blur(8px);
+        }
+
+        /* ── Reduced motion ────────────────────────────────────────── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     LANDING PAGE
+═══════════════════════════════════════════════════════════════ -->
+<section id="landingPage" class="relative isolate min-h-[100svh] flex flex-col overflow-hidden" style="background: linear-gradient(170deg, #ddeaff 0%, #f0f4ff 50%, #e8f0ff 100%)">
+    <div class="city-grid" aria-hidden="true"></div>
+
+    <!-- Nav -->
+    <header class="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10 max-w-7xl w-full mx-auto">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-DEFAULT to-royal-DEFAULT flex items-center justify-center shadow-lg shadow-royal-DEFAULT/30">
+                <svg viewBox="0 0 64 64" class="h-7 w-7" fill="none">
+                    <path d="M32 10V15" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="32" cy="8.5" r="3" fill="#67e8f9"/>
+                    <rect x="17" y="51" width="9" height="6" rx="2.5" fill="#0f172a"/>
+                    <rect x="38" y="51" width="9" height="6" rx="2.5" fill="#0f172a"/>
+                    <rect x="13" y="15" width="38" height="38" rx="10" fill="white"/>
+                    <path d="M13 25C13 19.477 17.477 15 23 15H41C46.523 15 51 19.477 51 25V39H13V25Z" fill="#1d4ed8"/>
+                    <rect x="17" y="26" width="30" height="12" rx="4" fill="#0f172a"/>
+                    <path d="M22.5 32.5C23.5 30 26.5 30 27.5 32.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M36.5 32.5C37.5 30 40.5 30 41.5 32.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="20" cy="45.5" r="3" fill="#fde047"/>
+                    <circle cx="44" cy="45.5" r="3" fill="#fde047"/>
+                </svg>
+            </div>
+            <span class="font-display font-800 text-base text-night-DEFAULT tracking-tight">TJ<span class="accent-text">-AI</span></span>
+        </div>
+        <span class="hidden sm:block text-xs font-medium text-frost-muted tracking-wide opacity-70">NLP-to-SQL · TransJakarta</span>
+        <button type="button" onclick="toggleTheme()" class="theme-toggle" id="landingThemeBtn" aria-label="Toggle dark mode">
+            <svg id="landingThemeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Hero -->
+    <main class="relative z-10 flex-1 flex items-center justify-center px-5 pb-16 pt-4 sm:px-8">
+        <div class="mx-auto max-w-3xl flex flex-col items-center text-center">
+
+            <!-- Mascot -->
+            <div class="rise rise-1 relative mb-10 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+                <div class="mascot-ring-anim"></div>
+                <div class="mascot-ring-anim"></div>
+                <div class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center animate-float">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-2xl">
+                        <defs>
+                            <linearGradient id="lBody" x1="20" y1="18" x2="80" y2="62" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e40af"/>
+                            </linearGradient>
+                            <linearGradient id="lBumper" x1="50" y1="54" x2="50" y2="83" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e2e8f0"/>
+                            </linearGradient>
+                            <linearGradient id="lWind" x1="22" y1="34" x2="78" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                            <radialGradient id="lHead" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fef9c3"/><stop offset="65%" stop-color="#facc15"/><stop offset="100%" stop-color="#f59e0b"/>
+                            </radialGradient>
+                            <linearGradient id="lMirror" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="50" cy="89" rx="28" ry="4.5" fill="#1e3a8a" fill-opacity=".14"/>
+                        <rect x="23" y="76" width="13" height="12" rx="4" fill="#0f172a"/>
+                        <rect x="26" y="78" width="2.5" height="8" rx="1" fill="#334155"/>
+                        <rect x="64" y="76" width="13" height="12" rx="4" fill="#0f172a"/>
+                        <rect x="71.5" y="78" width="2.5" height="8" rx="1" fill="#334155"/>
+                        <path d="M50 18V11" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                        <circle class="antenna-glow" cx="50" cy="9.5" r="4" fill="#38bdf8"/>
+                        <circle cx="50" cy="9.5" r="2" fill="#e0f2fe"/>
+                        <path d="M18 39H12C10.5 39 9.5 40 9.5 41.5V46" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="5.5" y="44" width="8.5" height="15" rx="3.5" fill="url(#lMirror)" stroke="#c2410c" stroke-width="1"/>
+                        <path d="M82 39H88C89.5 39 90.5 40 90.5 41.5V46" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="86" y="44" width="8.5" height="15" rx="3.5" fill="url(#lMirror)" stroke="#c2410c" stroke-width="1"/>
+                        <rect x="17" y="18" width="66" height="63" rx="16" fill="url(#lBumper)" stroke="#bfdbfe" stroke-width="1.5"/>
+                        <path d="M17 34C17 25.163 24.163 18 33 18H67C75.837 18 83 25.163 83 34V59H17V34Z" fill="url(#lBody)"/>
+                        <path d="M35 18.5L39 18.5L37 22H33L35 18.5Z" fill="#fbbf24"/>
+                        <path d="M61 18.5L65 18.5L67 22H63L61 18.5Z" fill="#fbbf24"/>
+                        <rect x="27" y="22.5" width="46" height="8.5" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+                        <text x="50" y="28.6" text-anchor="middle" fill="#fb923c" font-family="Inter,sans-serif" font-weight="700" font-size="5.6" letter-spacing=".4">TANYA TJ • AI</text>
+                        <rect x="22" y="34" width="56" height="22" rx="7" fill="url(#lWind)" stroke="#475569" stroke-width="1"/>
+                        <ellipse cx="30" cy="49" rx="4" ry="2.2" fill="#fb7185" fill-opacity=".45"/>
+                        <ellipse cx="70" cy="49" rx="4" ry="2.2" fill="#fb7185" fill-opacity=".45"/>
+                        <path d="M31 45.5C33.5 39.5 40.5 39.5 43 45.5" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M57 45.5C59.5 39.5 66.5 39.5 69 45.5" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M46 49.5C48 52 52 52 54 49.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="28" cy="69" r="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                        <circle cx="28" cy="69" r="4.5" fill="url(#lHead)"/>
+                        <circle cx="26.5" cy="67.5" r="1.4" fill="white" fill-opacity=".85"/>
+                        <circle cx="72" cy="69" r="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                        <circle cx="72" cy="69" r="4.5" fill="url(#lHead)"/>
+                        <circle cx="70.5" cy="67.5" r="1.4" fill="white" fill-opacity=".85"/>
+                        <path d="M39 64C40.5 75.5 59.5 75.5 61 64Z" fill="#7f1d1d" stroke="#450a0a" stroke-width=".8"/>
+                        <path d="M43.5 70.5C46.5 74.5 53.5 74.5 56.5 70.5C54 68.5 46 68.5 43.5 70.5Z" fill="#fb7185"/>
+                    </svg>
+                </div>
+                <span class="absolute -right-1 top-2 w-3.5 h-3.5 rounded-full border-2 border-white bg-emerald-400 animate-pulse"></span>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="rise rise-2 font-display font-extrabold tracking-tight leading-[1.08] text-4xl sm:text-5xl md:text-[3.6rem] max-w-2xl">
+                <span class="grad-text">Tanya apa saja</span><br>
+                <span class="text-night-DEFAULT">tentang TransJakarta.</span>
+            </h1>
+
+            <p class="rise rise-3 mt-5 max-w-md text-[15px] leading-7 text-frost-muted">
+                Ketik pertanyaan dalam bahasa Indonesia — TJ-AI menerjemahkannya ke SQL dan menggali data tweet TransJakarta secara langsung.
+            </p>
+
+            <!-- Stats row -->
+            <div class="rise rise-4 mt-8 flex items-center gap-6 sm:gap-10">
+                <div class="stat-card text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl accent-text">30</div>
+                    <div class="text-[11px] text-frost-muted mt-0.5">pola query</div>
+                </div>
+                <div class="w-px h-10 bg-blue-200 stat-divider"></div>
+                <div class="stat-card text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl accent-text">NLP</div>
+                    <div class="text-[11px] text-frost-muted mt-0.5">to SQL</div>
+                </div>
+                <div class="w-px h-10 bg-blue-200 stat-divider"></div>
+                <div class="stat-card text-center">
+                    <div class="font-display font-bold text-2xl sm:text-3xl accent-text">100%</div>
+                    <div class="text-[11px] text-frost-muted mt-0.5">akurasi uji</div>
+                </div>
+                <div class="w-px h-10 bg-blue-200 stat-divider"></div>
+                <div class="stat-card text-center">
+                    <div id="statTweetCount" class="font-display font-bold text-2xl sm:text-3xl accent-text">221</div>
+                    <div class="text-[11px] text-frost-muted mt-0.5">tweet terindeks</div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="rise rise-5 mt-9">
+                <button type="button" onclick="enterChat()"
+                    class="btn-primary font-display font-semibold text-sm px-8 py-3.5 rounded-2xl flex items-center gap-2.5">
+                    Mulai Chat
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="rise rise-6 mt-8 text-[12px] text-frost-muted/50 font-medium tracking-wide">
+                TJ-AI
+            </p>
+        </div>
+    </main>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     CHAT PAGE
+═══════════════════════════════════════════════════════════════ -->
+<div id="chatPage" class="hidden h-screen flex flex-col chat-surface overflow-hidden">
+
+    <!-- Sidebar backdrop (mobile) - handled inside layout div -->
+
+    <!-- Header -->
+    <header class="chat-header sticky top-0 z-30">
+        <div class="w-full px-4 sm:px-6 h-15 flex items-center justify-between gap-3" style="height:60px">
+            <div class="flex items-center gap-2 min-w-0">
+                <!-- Hamburger (mobile) -->
+                <button type="button" onclick="toggleSidebar()" aria-label="Riwayat chat"
+                    class="md:hidden p-2 rounded-xl text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                    </svg>
+                </button>
+                <!-- Back -->
+                <button type="button" onclick="backToLanding()" title="Beranda"
+                    class="p-2 rounded-xl text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                    </svg>
+                </button>
+                <!-- Logo -->
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-DEFAULT to-royal-DEFAULT flex items-center justify-center shadow-md shadow-royal-DEFAULT/30 flex-shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none">
+                        <path d="M32 10V15" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="32" cy="8.5" r="3" fill="#67e8f9"/>
+                        <rect x="17" y="51" width="9" height="6" rx="2.5" fill="#0f172a"/>
+                        <rect x="38" y="51" width="9" height="6" rx="2.5" fill="#0f172a"/>
+                        <rect x="13" y="15" width="38" height="38" rx="10" fill="white"/>
+                        <path d="M13 25C13 19.477 17.477 15 23 15H41C46.523 15 51 19.477 51 25V39H13V25Z" fill="#1d4ed8"/>
+                        <rect x="17" y="26" width="30" height="12" rx="4" fill="#0f172a"/>
+                        <path d="M22.5 32.5C23.5 30 26.5 30 27.5 32.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M36.5 32.5C37.5 30 40.5 30 41.5 32.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="20" cy="45.5" r="3" fill="#fde047"/>
+                        <circle cx="44" cy="45.5" r="3" fill="#fde047"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-display font-bold text-sm text-frost-DEFAULT flex items-center gap-1.5">
+                        TJ-AI
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
+                    </h1>
+                    <p class="text-[10px] text-frost-muted/60 hidden sm:block">Mesin NLP-to-SQL</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <button type="button" onclick="toggleTheme()" class="theme-toggle" id="chatThemeBtn" aria-label="Toggle dark mode">
+                    <svg id="chatThemeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>
+                    </svg>
+                </button>
+                <button type="button" onclick="openGuideModal()"
+                    class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+                    </svg>
+                    Panduan
+                </button>
+                <div class="relative">
+                    <button id="userMenuBtn" type="button"
+                        class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                        </svg>
+                        <span class="hidden lg:inline">Pengguna</span>
+                        <svg class="w-3 h-3 text-frost-muted/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </button>
+                    <div id="userMenuDropdown" class="hidden absolute right-0 mt-2 w-52 glass-card rounded-2xl shadow-2xl py-2 z-50">
+                        <div class="px-4 py-2.5 border-b border-blue-100">
+                            <p class="text-xs font-semibold text-frost-DEFAULT">Pengguna Demo</p>
+                            <p class="text-[11px] text-frost-muted/70">Mahasiswa FTI UBL</p>
+                        </div>
+                        <button type="button" onclick="openGuideModal();closeUserMenu();"
+                            class="w-full text-left px-4 py-2 text-xs text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors flex items-center gap-2">
+                            💡 Cara Bertanya Efektif
+                        </button>
+                        <button type="button" onclick="showDatasetToast();closeUserMenu();"
+                            class="w-full text-left px-4 py-2 text-xs text-frost-muted hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors flex items-center gap-2">
+                            📊 Ringkasan Dataset
+                        </button>
+                    </div>
+                </div>
+                <button type="button" onclick="createNewSession()"
+                    class="btn-primary flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Chat Baru
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout -->
+    <div class="flex flex-1 w-full relative items-stretch overflow-hidden">
+
+        <!-- Sidebar backdrop (mobile) -->
+        <div id="sidebarBackdrop" onclick="toggleSidebar(false)"
+            class="hidden fixed inset-0 z-40 bg-slate-800/40 backdrop-blur-sm md:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="chatSidebar"
+            class="chat-sidebar fixed md:relative top-[60px] md:top-0 left-0 z-40 h-[calc(100vh-60px)] md:h-full w-64 flex flex-col flex-shrink-0 transition-transform duration-300 -translate-x-full md:translate-x-0 overflow-hidden">
+            <div class="p-3 border-b border-blue-100">
+                <button type="button" onclick="createNewSession()"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl btn-primary text-xs font-semibold">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                    </svg>
+                    Chat Baru
+                </button>
+            </div>
+            <div class="px-3 pt-4 pb-2 flex items-center justify-between">
+                <span class="text-[10px] font-semibold text-frost-muted/50 tracking-widest uppercase">Riwayat</span>
+                <button type="button" onclick="clearHistory()"
+                    class="text-[10px] font-medium text-frost-muted/50 hover:text-rose-400 transition-colors">Hapus</button>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto px-3 pb-4 space-y-1"></div>
+        </aside>
+
+        <!-- Main -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Scroll area -->
+            <div id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-4 flex flex-col gap-5">
+                <div class="max-w-3xl mx-auto w-full flex flex-col gap-5">
+
+            <!-- Suggested prompts -->
+            <div id="promptSectionWrap">
+                <p class="text-[10px] font-semibold text-frost-muted/45 tracking-[.12em] uppercase mb-2.5 px-0.5">Contoh Pertanyaan</p>
+                <section id="promptSection" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="handleSuggestedPrompt(this,'Berapa jumlah keluhan keterlambatan TJ hari ini?')"
+                    class="prompt-chip group text-left p-4 rounded-xl flex items-start gap-3">
+                    <span class="chip-icon w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                    <span class="chip-text text-xs font-medium leading-relaxed">
+                        Berapa jumlah keluhan keterlambatan TJ hari ini?
+                    </span>
+                </button>
+                <button type="button" onclick="handleSuggestedPrompt(this,'Tampilkan 3 tweet negatif tentang TransJakarta dengan like terbanyak')"
+                    class="prompt-chip group text-left p-4 rounded-xl flex items-start gap-3">
+                    <span class="chip-icon w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+                        </svg>
+                    </span>
+                    <span class="chip-text text-xs font-medium leading-relaxed">
+                        Tampilkan 3 tweet negatif dengan like terbanyak
+                    </span>
+                </button>
+                <button type="button" onclick="handleSuggestedPrompt(this,'tagar apa yang paling sering digunakan')"
+                    class="prompt-chip group text-left p-4 rounded-xl flex items-start gap-3">
+                    <span class="chip-icon w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-2.1-19.5l-3.9 19.5"/>
+                        </svg>
+                    </span>
+                    <span class="chip-text text-xs font-medium leading-relaxed">
+                        Tagar apa yang paling sering digunakan?
+                    </span>
+                </button>
+                <button type="button" onclick="handleSuggestedPrompt(this,'kelompokkan tweet berdasarkan sentimen')"
+                    class="prompt-chip group text-left p-4 rounded-xl flex items-start gap-3">
+                    <span class="chip-icon w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                        </svg>
+                    </span>
+                    <span class="chip-text text-xs font-medium leading-relaxed">
+                        Kelompokkan tweet berdasarkan sentimen
+                    </span>
+                </button>
+                <button type="button" onclick="handleSuggestedPrompt(this,'distribusi tweet per akun')"
+                    class="prompt-chip group text-left p-4 rounded-xl flex items-start gap-3">
+                    <span class="chip-icon w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                        </svg>
+                    </span>
+                    <span class="chip-text text-xs font-medium leading-relaxed">
+                        Distribusi tweet per akun
+                    </span>
+                </button>
+            </section>
+            </div>
+
+            <!-- Messages -->
+            <section id="chatContainer" class="flex flex-col gap-5"></section>
+
+                </div><!-- /max-w-3xl -->
+            </div><!-- /chatScrollArea -->
+
+            <!-- Input bar (inside main, sticky bottom) -->
+            <div id="chatInputBar" class="chat-input-wrap flex-shrink-0 pt-4 pb-5 px-4">
+                <div class="max-w-3xl mx-auto">
+                    <form id="chatForm" class="input-glass rounded-2xl p-2 flex items-center gap-2">
+                        <button type="button" onclick="simulateMic()" title="Input Suara (Demo)"
+                            class="p-2 rounded-xl text-frost-muted/60 hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors flex-shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                            </svg>
+                        </button>
+                        <input id="userInput" type="text" autocomplete="off"
+                            placeholder="Tanya sesuatu tentang data tweet TransJakarta..."
+                            class="flex-1 bg-transparent border-none outline-none text-sm text-frost-DEFAULT placeholder:text-frost-muted/40 px-2 py-2 min-w-0">
+                        <button id="sendBtn" type="submit" aria-label="Kirim"
+                            class="relative w-10 h-10 rounded-full btn-primary flex items-center justify-center flex-shrink-0 overflow-visible">
+                            <span id="sendRipple" class="absolute inset-0 rounded-full bg-blue-600 pointer-events-none opacity-0"></span>
+                            <svg style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+                            </svg>
+                        </button>
+                    </form>
+                    <p class="text-center text-[10px] text-frost-muted/30 mt-2">TJ-AI</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Guide Modal -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+        <div class="glass-card rounded-3xl max-w-md w-full shadow-2xl overflow-hidden msg-in">
+            <div class="px-6 py-4 border-b border-blue-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-base">💡</span>
+                    <h3 class="font-display font-semibold text-sm text-frost-DEFAULT">Panduan Bertanya</h3>
+                </div>
+                <button type="button" onclick="closeGuideModal()"
+                    class="p-1.5 rounded-lg text-frost-muted/60 hover:text-frost-DEFAULT hover:bg-blue-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-3 text-sm text-frost-muted">
+                <p class="text-xs">Tanyakan statistik tweet <strong class="text-frost-DEFAULT">TransJakarta</strong> dalam bahasa Indonesia:</p>
+                <div class="p-3 rounded-xl bg-white/5 border border-blue-100">
+                    <p class="text-[10px] font-semibold text-royal-light mb-1.5 uppercase tracking-widest">Hitung Jumlah</p>
+                    <p class="text-xs text-frost-muted/80">"Berapa tweet negatif hari ini?"</p>
+                    <p class="text-xs text-frost-muted/80 mt-1">"Ada berapa tweet tentang keterlambatan?"</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-blue-100">
+                    <p class="text-[10px] font-semibold text-royal-light mb-1.5 uppercase tracking-widest">Tampilkan Tweet</p>
+                    <p class="text-xs text-frost-muted/80">"Tampilkan 5 tweet negatif dengan like terbanyak"</p>
+                    <p class="text-xs text-frost-muted/80 mt-1">"Tampilkan tweet tentang halte TransJakarta"</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-blue-100">
+                    <p class="text-[10px] font-semibold text-royal-light mb-1.5 uppercase tracking-widest">Tagar &amp; Akun</p>
+                    <p class="text-xs text-frost-muted/80">"Tagar apa yang paling sering digunakan?"</p>
+                    <p class="text-xs text-frost-muted/80 mt-1">"Akun mana yang paling sering membahas TJ?"</p>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-blue-100 flex justify-end">
+                <button type="button" onclick="closeGuideModal()"
+                    class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastBox" class="hidden fixed top-20 right-4 z-50 glass-card rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-2.5 text-xs text-frost-muted max-w-xs msg-in">
+        <span class="text-royal-light font-bold">ℹ️</span>
+        <span id="toastMessage">Pesan notifikasi</span>
+    </div>
+
+</div><!-- /#chatPage -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script>
+// ── Dark mode ─────────────────────────────────────────────────────
+const SUN_SVG  = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/>`;
+const MOON_SVG = `<path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>`;
+
+function applyTheme(dark) {
+    if (dark) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+    const icon = dark ? SUN_SVG : MOON_SVG;
+    ['landingThemeIcon','chatThemeIcon'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = icon;
+    });
+    try { localStorage.setItem('tjai_theme', dark ? 'dark' : 'light'); } catch(_) {}
+}
+
+function toggleTheme() {
+    applyTheme(!document.documentElement.classList.contains('dark'));
+}
+
+function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem('tjai_theme'); } catch(_) {}
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved ? saved === 'dark' : prefersDark);
+}
+initTheme();
+
+
+function enterChat(autoSend = '', prefillText = '') {
+    const landing = document.getElementById('landingPage');
+    const chat    = document.getElementById('chatPage');
+    landing.classList.add('page-exit');
+    setTimeout(() => {
+        landing.classList.add('hidden');
+        chat.classList.remove('hidden');
+        chat.offsetHeight;
+        chat.classList.add('page-enter');
+        const input = document.getElementById('userInput');
+        if (autoSend) {
+            input.value = autoSend;
+            processQuestion(autoSend);
+        } else if (prefillText) {
+            input.value = prefillText;
+            input.focus({ preventScroll: true });
+            input.setSelectionRange(prefillText.length, prefillText.length);
+        } else {
+            input.focus({ preventScroll: true });
+        }
+    }, 480);
+}
+
+function backToLanding() {
+    const landing = document.getElementById('landingPage');
+    const chat    = document.getElementById('chatPage');
+    chat.classList.remove('page-enter');
+    setTimeout(() => {
+        chat.classList.add('hidden');
+        landing.classList.remove('hidden', 'page-exit');
+        const content = landing.querySelector('.mx-auto.max-w-3xl');
+        if (content) {
+            content.querySelectorAll('.rise').forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight;
+                el.style.animation = '';
+            });
+        }
+        landing.offsetHeight;
+    }, 480);
+}
+
+// ── Mascot SVG ────────────────────────────────────────────────────
+function getMascotHTML(isTyping = false) {
+    return `
+    <div class="relative flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10">
+        <div class="w-full h-full rounded-xl bg-gradient-to-br from-royal-DEFAULT to-royal-DEFAULT flex items-center justify-center shadow-lg shadow-royal-DEFAULT/30 ${isTyping ? 'mascot-typing' : ''}">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-7 h-7">
+                <defs>
+                    <linearGradient id="cBody" x1="20" y1="18" x2="80" y2="62" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#3b82f6"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#1e40af"/>
+                    </linearGradient>
+                    <linearGradient id="cBumper" x1="50" y1="54" x2="50" y2="83" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e2e8f0"/>
+                    </linearGradient>
+                    <linearGradient id="cWind" x1="22" y1="34" x2="78" y2="58" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <radialGradient id="cHead" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fef9c3"/><stop offset="65%" stop-color="#facc15"/><stop offset="100%" stop-color="#f59e0b"/>
+                    </radialGradient>
+                </defs>
+                <rect x="23" y="76" width="13" height="12" rx="4" fill="#0f172a"/>
+                <rect x="64" y="76" width="13" height="12" rx="4" fill="#0f172a"/>
+                <path d="M50 18V11" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="50" cy="9.5" r="4" fill="#38bdf8"/><circle cx="50" cy="9.5" r="2" fill="#e0f2fe"/>
+                <rect x="17" y="18" width="66" height="63" rx="16" fill="url(#cBumper)" stroke="#bfdbfe" stroke-width="1.5"/>
+                <path d="M17 34C17 25.163 24.163 18 33 18H67C75.837 18 83 25.163 83 34V59H17V34Z" fill="url(#cBody)"/>
+                <rect x="22" y="34" width="56" height="22" rx="7" fill="url(#cWind)" stroke="#475569" stroke-width="1"/>
+                <path d="M31 45.5C33.5 39.5 40.5 39.5 43 45.5" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M57 45.5C59.5 39.5 66.5 39.5 69 45.5" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M46 49.5C48 52 52 52 54 49.5" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="28" cy="69" r="4.5" fill="url(#cHead)"/>
+                <circle cx="72" cy="69" r="4.5" fill="url(#cHead)"/>
+            </svg>
+        </div>
+        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${isTyping ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}"></span>
+    </div>`;
+}
+
+// ── Sentiment badge ────────────────────────────────────────────────
+function sentimentBadge(s) {
+    if (s === 'negatif') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/25 flex-shrink-0">negatif</span>';
+    if (s === 'positif') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex-shrink-0">positif</span>';
+    return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-royal-DEFAULT/15 text-royal-light border border-royal-DEFAULT/25 flex-shrink-0">netral</span>';
+}
+
+// ── Render helpers ─────────────────────────────────────────────────
+function appendUserMessage(text, timeStr) {
+    const w = document.createElement('div');
+    w.className = 'flex flex-col items-end msg-in';
+    w.innerHTML = `
+        <div class="max-w-[80%] sm:max-w-[72%] bubble-user text-white px-4 py-3 rounded-2xl rounded-br-sm text-sm leading-relaxed">
+            ${escapeHTML(text)}
+        </div>
+        <span class="text-[10px] text-frost-muted/40 mt-1 mr-1">${timeStr}</span>`;
+    document.getElementById('chatContainer').appendChild(w);
+    scrollBottom();
+}
+
+function showTyping() {
+    const id = 'typing-' + Date.now();
+    const w = document.createElement('div');
+    w.id = id;
+    w.className = 'flex items-start gap-3 msg-in';
+    w.innerHTML = `
+        ${getMascotHTML(true)}
+        <div class="bubble-ai rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-frost-muted/60 typing-dot"></span>
+            <span class="w-2 h-2 rounded-full bg-frost-muted/60 typing-dot"></span>
+            <span class="w-2 h-2 rounded-full bg-frost-muted/60 typing-dot"></span>
+        </div>`;
+    document.getElementById('chatContainer').appendChild(w);
+    scrollBottom();
+    return id;
+}
+
+function appendAIResponse(intro, rows = [], footer = '') {
+    const w = document.createElement('div');
+    w.className = 'flex items-start gap-3 msg-in';
+
+    let rowsHTML = '';
+    if (rows.length) {
+        rowsHTML = '<div class="mt-3 space-y-2">' + rows.map((r, i) => `
+            <div class="tweet-card rounded-xl p-3.5" style="animation: msg-in .35s ${i*110}ms both">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-6 h-6 rounded-full bg-royal-DEFAULT/30 text-royal-light font-bold text-[10px] flex items-center justify-center flex-shrink-0">
+                            ${escapeHTML((r.akun||'?').charAt(1).toUpperCase())}
+                        </div>
+                        <span class="text-xs font-semibold text-frost-DEFAULT truncate">${escapeHTML(r.akun||'')}</span>
+                        <span class="text-[10px] text-frost-muted/50">${escapeHTML(r.tanggal||'')}</span>
+                    </div>
+                    ${r.sentimen ? sentimentBadge(r.sentimen) : ''}
+                </div>
+                <p class="text-xs text-frost-muted leading-relaxed mb-2.5">${escapeHTML(r.teks||'')}</p>
+                <div class="flex items-center gap-4 text-[10px] text-frost-muted/50">
+                    <span class="flex items-center gap-1">
+                        <svg class="w-3 h-3 text-rose-400/70" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        ${r.jumlah_like ?? 0}
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <svg class="w-3 h-3 text-emerald-400/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"/></svg>
+                        ${r.jumlah_retweet ?? 0}
+                    </span>
+                </div>
+            </div>`).join('') + '</div>';
+    }
+
+    w.innerHTML = `
+        ${getMascotHTML(false)}
+        <div class="flex-1 min-w-0 max-w-[88%] sm:max-w-[80%] bubble-ai rounded-2xl rounded-tl-sm p-4">
+            <p class="text-sm text-frost-DEFAULT leading-relaxed">${intro}</p>
+            ${rowsHTML}
+            ${footer ? `<p class="text-[10px] text-frost-muted/50 mt-3 pt-3 border-t border-blue-100 font-mono">${footer}</p>` : ''}
+        </div>`;
+    document.getElementById('chatContainer').appendChild(w);
+    scrollBottom();
+}
+
+// ── Sessions ───────────────────────────────────────────────────────
+let chatSessions = [], activeSessionId = null;
+
+function createDefaultSessions() {
+    return [{ id: 'session-1', title: 'Chat Baru', updatedAt: now(), messages: [] }];
+}
+function saveSessions() {
+    try { localStorage.setItem('tjai_sessions', JSON.stringify(chatSessions)); } catch(_) {}
+}
+function loadSessions() {
+    try {
+        const raw = localStorage.getItem('tjai_sessions');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p) && p.length) { chatSessions = p; activeSessionId = p[0].id; return; }
+        }
+    } catch(_) {}
+    chatSessions = createDefaultSessions();
+    activeSessionId = chatSessions[0].id;
+    saveSessions();
+}
+function getSession() { return chatSessions.find(s => s.id === activeSessionId) || chatSessions[0]; }
+
+function renderHistory() {
+    const el = document.getElementById('historyList');
+    if (!el) return;
+    if (!chatSessions.length) {
+        el.innerHTML = '<p class="text-[11px] text-frost-muted/40 px-3 py-4 text-center">Belum ada riwayat.</p>';
+        return;
+    }
+    el.innerHTML = '';
+    chatSessions.forEach(s => {
+        const active = s.id === activeSessionId;
+        const wrap = document.createElement('div');
+        wrap.className = 'history-item-wrap group relative flex items-center';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => switchSession(s.id);
+        btn.className = `history-item ${active ? 'active' : ''} flex-1 text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 min-w-0`;
+        btn.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-3.5 h-3.5 flex-shrink-0 ${active ? 'text-royal-light' : 'text-frost-muted/40'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
+                </svg>
+                <span class="text-[11px] ${active ? 'text-frost-DEFAULT font-medium' : 'text-frost-muted/70'} truncate">${escapeHTML(s.title)}</span>
+            </div>
+            <span class="text-[9px] text-frost-muted/40 flex-shrink-0 mr-5">${escapeHTML(s.updatedAt||'')}</span>`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Hapus chat ini';
+        delBtn.onclick = (e) => { e.stopPropagation(); deleteSession(s.id); };
+        delBtn.className = 'absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 flex items-center justify-center rounded-full hover:bg-rose-100 text-frost-muted/40 hover:text-rose-400';
+        delBtn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        el.appendChild(wrap);
+    });
+}
+
+function switchSession(id) {
+    activeSessionId = id;
+    renderHistory();
+    renderMessages();
+    toggleSidebar(false);
+}
+function createNewSession() {
+    const s = { id: 'session-' + Date.now(), title: 'Chat Baru', updatedAt: now(), messages: [] };
+    chatSessions.unshift(s);
+    activeSessionId = s.id;
+    saveSessions();
+    renderHistory();
+    renderMessages();
+    document.querySelectorAll('.prompt-chip').forEach(c => c.classList.remove('active'));
+    toggleSidebar(false);
+    showToast('Percakapan baru dimulai.');
+}
+function deleteSession(id) {
+    const idx = chatSessions.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    chatSessions.splice(idx, 1);
+    // Jika yang dihapus adalah sesi aktif, pindah ke sesi lain atau buat baru
+    if (id === activeSessionId) {
+        if (chatSessions.length === 0) {
+            const s = { id: 'session-' + Date.now(), title: 'Chat Baru', updatedAt: now(), messages: [] };
+            chatSessions.push(s);
+        }
+        activeSessionId = chatSessions[0].id;
+        saveSessions();
+        renderHistory();
+        renderMessages();
+    } else {
+        saveSessions();
+        renderHistory();
+    }
+    showToast('Chat dihapus.');
+}
+function clearHistory() {
+    const cur = getSession();
+    chatSessions = [cur];
+    saveSessions();
+    renderHistory();
+    showToast('Riwayat chat lainnya dihapus.');
+}
+
+function renderMessages() {
+    const container = document.getElementById('chatContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    appendAIResponse(
+        'Halo! Aku <strong class="text-frost-DEFAULT">TJ-AI</strong> 🚌 — asisten data tweet TransJakarta. Ketik pertanyaan atau pilih contoh di atas.',
+        [], 'Terhubung ke database tweet TransJakarta.'
+    );
+    const s = getSession();
+    if (!s || !Array.isArray(s.messages)) return;
+    s.messages.forEach(m => {
+        if (m.role === 'user') appendUserMessage(m.text, m.time || now());
+        else if (m.role === 'ai') appendAIResponse(m.intro, m.rows || [], m.footer || '');
+    });
+}
+
+// ── Chat API ──────────────────────────────────────────────────────
+const API_BASE = 'http://localhost:8601';
+
+/** Render markdown ringan: **bold** → <strong>, \n → <br> */
+function renderMd(text) {
+    if (typeof text !== 'string') return '';
+    return text
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+}
+
+async function queryBackend(text) {
+    try {
+        const res = await fetch(API_BASE + '/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: text })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    } catch (err) {
+        console.warn('TJ-AI API tidak terjangkau:', err.message);
+        return null;
+    }
+}
+
+// ── Chat berkelanjutan ────────────────────────────────────────────
+// Kata-kata yang dianggap "follow-up pendek" tanpa konteks sendiri.
+const _FOLLOWUP_INTENT_WORDS = [
+    'tampilkan','lihat','tunjukkan','tampilkan','show','detail','cek',
+    'berapa','hitung','jumlah','total','count',
+    'ambil','dapatkan','cari','search',
+];
+// Kata filter yang menandakan pertanyaan sudah punya konteks sendiri.
+// Penting: kata waktu eksplisit harus ada di sini agar tidak dianggap follow-up.
+// Contoh: "berapa jumlah tweet kemarin" (4 kata) punya waktu sendiri,
+// bukan follow-up dari "hari ini" sebelumnya.
+const _FILTER_WORDS = [
+    'negatif','positif','netral','tentang','topik','tagar','akun',
+    'keterlambatan','terlambat','telat','kepadatan','penumpang',
+    'mogok','halte','busway','tiket','pelayanan','armada',
+    'tarif','rute','ac','pendingin','sopir','driver',
+    'gangguan','rusak','antri','antrian','penuh','sesak','macet',
+    // kata waktu eksplisit — query yang mengandung ini sudah mandiri
+    'kemarin','kemaren','yesterday',
+    'hari',  // "hari ini" → 2 kata, "hari" sendirian tidak muncul di follow-up pendek
+    'minggu','bulan','tahun','pekan',
+    'terakhir','lalu','sebelumnya',
+    'selama','dalam','sejak','ini',
+];
+
+/**
+ * Cek apakah pertanyaan ini terasa seperti follow-up yang mengandalkan
+ * konteks percakapan sebelumnya.
+ * Kriteria: ≤4 kata DAN hanya berisi kata intent (tanpa filter/topik eksplisit).
+ */
+function _isFollowUp(text) {
+    const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    // Follow-up: kalimat pendek (≤4 kata) yang HANYA berisi kata intent
+    // tanpa filter/topik/waktu eksplisit.
+    // Contoh follow-up: "tampilkan", "berapa", "lihat 5", "hitung"
+    // Bukan follow-up: "tampilkan hari ini", "berapa tweet kemarin", "lihat yang negatif"
+    if (words.length > 4) return false;
+    // Jika ada kata filter/topik/waktu, bukan follow-up murni — query ini mandiri
+    const hasFilter = words.some(w => _FILTER_WORDS.some(f => w === f || w.includes(f)));
+    if (hasFilter) return false;
+    // Harus ada setidaknya satu kata intent
+    const hasIntent = words.some(w => _FOLLOWUP_INTENT_WORDS.includes(w));
+    return hasIntent;
+}
+
+/**
+ * Ekstrak konteks dari response terakhir AI (ctx yang disimpan di message).
+ * ctx = { intent, topikParts, sentimen, waktu, limit }
+ * Kembalikan teks pertanyaan yang sudah diperkaya konteks, atau null bila
+ * tidak ada konteks yang bisa digunakan.
+ */
+function resolveFollowUp(text, s) {
+    if (!_isFollowUp(text)) return null;
+
+    // Ambil message AI terakhir yang punya ctx
+    const lastAI = [...(s.messages || [])]
+        .reverse()
+        .find(m => m.role === 'ai' && m.ctx);
+    if (!lastAI || !lastAI.ctx) return null;
+
+    const ctx = lastAI.ctx;
+    // Konteks TOP (tagar/akun terpopuler) tidak punya slot topik/sentimen/waktu
+    // yang relevan untuk HITUNG/TAMPIL — jangan pakai untuk resolusi follow-up.
+    if (!ctx.topikParts.length && !ctx.sentimen.length && !ctx.waktu) return null;
+
+    const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+    // Tentukan intent target dari kata user
+    let targetIntent = ctx.intent; // default: gunakan intent yang sama
+    if (words.some(w => ['berapa','hitung','jumlah','total','count'].includes(w))) {
+        targetIntent = 'HITUNG';
+    } else if (words.some(w => ['tampilkan','lihat','tunjukkan','show','detail','cek','ambil','dapatkan'].includes(w))) {
+        targetIntent = 'TAMPIL';
+    }
+    // Konteks dari intent TOP tidak cocok dipakai untuk HITUNG/TAMPIL
+    if (ctx.intent === 'TOP' && (targetIntent === 'HITUNG' || targetIntent === 'TAMPIL' || targetIntent === 'TOP')) {
+        // Follow-up "tampilkan" setelah jawaban TOP tagar: tampilkan tweet ber-tagar teratas?
+        // Konteksnya bukan topik/sentimen/waktu tweet — buang agar query tidak salah arah.
+        return null;
+    }
+
+    // Susun pertanyaan yang diperkaya
+    const parts = [];
+
+    // Kata pembuka berdasarkan intent
+    if (targetIntent === 'HITUNG') {
+        parts.push('berapa jumlah tweet');
+    } else {
+        // Ambil limit dari teks asli jika ada angka
+        const numMatch = text.match(/\d+/);
+        const limit = numMatch ? numMatch[0] : null;
+        parts.push(limit ? `tampilkan ${limit} tweet` : 'tampilkan tweet');
+    }
+
+    // Tambahkan topik dari konteks
+    if (ctx.topikParts.length) {
+        parts.push('tentang ' + ctx.topikParts.join(' '));
+    }
+
+    // Tambahkan sentimen dari konteks
+    if (ctx.sentimen.length) {
+        parts.push('yang ' + ctx.sentimen.join(' dan '));
+    }
+
+    // Tambahkan waktu dari konteks
+    if (ctx.waktu) {
+        parts.push(ctx.waktu);
+    }
+
+    const resolved = parts.join(' ');
+    console.info('[TJ-AI] Follow-up resolved:', JSON.stringify(text), '→', JSON.stringify(resolved));
+    return resolved;
+}
+
+/**
+ * Ekstrak konteks ringkas dari data response backend untuk disimpan
+ * di message AI, agar bisa digunakan untuk resolusi follow-up.
+ */
+function extractCtx(data, params) {
+    if (!data) return null;
+
+    // Pakai field eksplisit yang dikirim backend (topik, sentimen, waktu)
+    // — jauh lebih andal dari rekonstruksi lewat params SQL.
+
+    // Topik: gunakan data.topik langsung, filter "transjakarta" (semua data sudah tentang TJ)
+    const rawTopik = Array.isArray(data.topik)
+        ? data.topik.filter(t => t && t !== 'transjakarta')
+        : // Fallback lama: rekonstruksi dari params bila server belum kirim field baru
+          (params || [])
+            .filter(p => typeof p === 'string' && p.startsWith('%') && p.endsWith('%'))
+            .map(p => p.slice(1, -1))
+            .filter(p => !['negatif','positif','netral','transjakarta'].includes(p));
+
+    // Dedup grup sinonim
+    const _SINONIM_GRUP = [
+        ['keterlambatan','terlambat','telat','molor','ngaret','delay','lelet'],
+        ['kepadatan','penuh','sesak','padat','berdesakan','overload','overcrowded'],
+        ['gangguan','mogok','rusak','breakdown','error','mati'],
+        ['halte','shelter','stasiun'],
+        ['tarif','harga','tiket','ongkos','saldo','kartu'],
+        ['sopir','driver','pengemudi','kondektur','petugas'],
+        ['busway','transjakarta','tj'],
+        ['keamanan','aman','copet','pelecehan','bahaya'],
+        ['kecelakaan','tabrakan','tabrak','insiden'],
+        ['antri','antrian'],
+        ['macet','kemacetan'],
+        ['kotor','jorok','bau'],
+        ['batal','cancel','dibatalkan'],
+    ];
+    function _normTopik(rawList) {
+        const result = [];
+        const usedGrup = new Set();
+        for (const kw of rawList) {
+            let added = false;
+            for (let gi = 0; gi < _SINONIM_GRUP.length; gi++) {
+                if (_SINONIM_GRUP[gi].includes(kw)) {
+                    if (!usedGrup.has(gi)) {
+                        usedGrup.add(gi);
+                        result.push(_SINONIM_GRUP[gi][0]);
+                    }
+                    added = true;
+                    break;
+                }
+            }
+            if (!added && !result.includes(kw)) result.push(kw);
+        }
+        return result;
+    }
+
+    const topikParts = _normTopik(rawTopik);
+
+    // Sentimen: gunakan data.sentimen langsung, fallback ke params
+    const sentimen = Array.isArray(data.sentimen)
+        ? data.sentimen
+        : (params || []).filter(p => ['negatif','positif','netral'].includes(p));
+
+    // Waktu: dari field data.waktu (andal — tidak perlu parse SQL)
+    let waktu = null;
+    const wt = data.waktu || {};
+    const tipe = wt.tipe || '';
+    const _TIPE_FRASA = {
+        'hari_ini':          'hari ini',
+        'kemarin':           'kemarin',
+        'minggu_ini':        'minggu ini',
+        'minggu_lalu':       'minggu lalu',
+        'bulan_ini':         'bulan ini',
+        'bulan_lalu':        'bulan lalu',
+        'tahun_ini':         'tahun ini',
+        'n_hari_terakhir_1': '24 jam terakhir',
+        'n_hari_terakhir_2': 'dua hari terakhir',
+        'n_hari_terakhir_3': '3 hari terakhir',
+        'n_hari_terakhir_7': '7 hari terakhir',
+        'n_hari_terakhir_14':'14 hari terakhir',
+        'n_hari_terakhir_30':'30 hari terakhir',
+    };
+    if (tipe && _TIPE_FRASA[tipe]) {
+        waktu = _TIPE_FRASA[tipe];
+    } else if (tipe && tipe.startsWith('tahun_') && wt.mulai) {
+        waktu = 'tahun ' + tipe.split('_')[1];
+    } else if (wt.mulai && wt.selesai && wt.mulai === wt.selesai) {
+        waktu = 'pada tanggal ' + wt.mulai;
+    } else if (wt.mulai && wt.selesai) {
+        waktu = null; // rentang — tidak di-inject ke follow-up
+    }
+
+    return {
+        intent:     data.intent || null,
+        kolom_top:  data.kolom_top || null,
+        topikParts,
+        sentimen,
+        waktu,
+    };
+}
+
+function processQuestion(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    const s = getSession();
+    const t = now();
+    if (!s.messages.length) s.title = clean.length > 32 ? clean.slice(0,32) + '…' : clean;
+    s.updatedAt = t;
+    s.messages.push({ role: 'user', text: clean, time: t });
+    saveSessions();
+    renderHistory();
+    // Ripple
+    const ripple = document.getElementById('sendRipple');
+    ripple.classList.remove('ripple-active');
+    ripple.offsetWidth;
+    ripple.classList.add('ripple-active');
+    appendUserMessage(clean, t);
+    document.getElementById('userInput').value = '';
+    const typingId = showTyping();
+    // Chat berkelanjutan: perkaya follow-up pendek dengan konteks sebelumnya
+    const resolved = resolveFollowUp(clean, s) || clean;
+    queryBackend(resolved).then(data => {
+        const el = document.getElementById(typingId);
+        if (el) el.remove();
+
+        let intro, rows = [], footer = '';
+
+        if (data && !data.error) {
+            // ── Render berdasarkan intent ──────────────────────────────
+            const intent = (data.intent || '').toUpperCase();
+            footer = data.sql ? `SQL: ${data.sql}` : '';
+
+            if (intent === 'TAMPIL' && data.tweet_rows && data.tweet_rows.length) {
+                intro = renderMd(data.answer);
+                rows  = data.tweet_rows;
+            } else if (intent === 'TOP' && data.top_rows && data.top_rows.length) {
+                // TOP: render sebagai daftar peringkat
+                // Untuk tagar, satuan = "kemunculan"; untuk akun = "tweet"
+                const isAkun = (data.kolom_top === 'akun');
+                const satuanTop = isAkun ? 'tweet' : 'kemunculan';
+                const listHTML = data.top_rows.map((r,i) =>
+                    `<span class="flex items-center gap-2 text-xs py-0.5">
+                        <span class="text-frost-muted/40 font-mono w-4 text-right">${i+1}.</span>
+                        <span class="font-semibold text-frost-DEFAULT">${escapeHTML(String(r.label))}</span>
+                        <span class="text-frost-muted/60">${r.jumlah} ${satuanTop}</span>
+                    </span>`
+                ).join('');
+                intro = renderMd(data.answer) + `<div class="mt-2 flex flex-col gap-0.5">${listHTML}</div>`;
+                rows  = [];
+            } else if (intent === 'GROUP' && data.group_rows && data.group_rows.length) {
+                if (data.is_pivot) {
+                    // PIVOT: tabel perbandingan positif/negatif/netral per tanggal
+                    const maxTotal = Math.max(...data.group_rows.map(r => (r.positif||0) + (r.negatif||0) + (r.netral||0)), 1);
+                    const tableRows = data.group_rows.map(r => {
+                        const total = (r.positif||0) + (r.negatif||0) + (r.netral||0);
+                        const pctPos = Math.round(((r.positif||0)/total)*100) || 0;
+                        const pctNeg = Math.round(((r.negatif||0)/total)*100) || 0;
+                        const pctNet = 100 - pctPos - pctNeg;
+                        return `<div class="flex items-center gap-2 text-xs py-1">
+                            <span class="w-24 flex-shrink-0 font-mono text-frost-muted/70">${escapeHTML(r.tanggal)}</span>
+                            <div class="flex-1 flex gap-0 h-2.5 rounded overflow-hidden min-w-0">
+                                ${pctPos ? `<div class="bg-emerald-400/70 h-full" style="width:${pctPos}%" title="Positif: ${r.positif||0}"></div>` : ''}
+                                ${pctNeg ? `<div class="bg-rose-400/70 h-full" style="width:${pctNeg}%" title="Negatif: ${r.negatif||0}"></div>` : ''}
+                                ${pctNet > 0 ? `<div class="bg-slate-400/40 h-full" style="width:${pctNet}%" title="Netral: ${r.netral||0}"></div>` : ''}
+                            </div>
+                            <span class="flex-shrink-0 flex gap-2 text-[10px]">
+                                <span class="text-emerald-400">🟢${r.positif||0}</span>
+                                <span class="text-rose-400">🔴${r.negatif||0}</span>
+                                <span class="text-frost-muted/50">⚪${r.netral||0}</span>
+                            </span>
+                        </div>`;
+                    }).join('');
+                    // Header legenda
+                    const header = `<div class="flex items-center gap-4 text-[10px] text-frost-muted/50 pb-1 mb-1 border-b border-white/10">
+                        <span class="w-24 flex-shrink-0">Tanggal</span>
+                        <span class="flex-1 flex gap-3">
+                            <span class="text-emerald-400/80">🟢 Positif</span>
+                            <span class="text-rose-400/80">🔴 Negatif</span>
+                            <span>⚪ Netral</span>
+                        </span>
+                    </div>`;
+                    intro = renderMd(data.answer) + `<div class="mt-2">${header}${tableRows}</div>`;
+                } else {
+                    // GROUP biasa: distribusi dengan bar visual
+                    const _BADGE = {positif:'🟢', negatif:'🔴', netral:'⚪'};
+                    const maxVal = Math.max(...data.group_rows.map(r => r.jumlah), 1);
+                    const listHTML = data.group_rows.map((r,i) => {
+                        const pct = Math.round((r.jumlah / maxVal) * 100);
+                        const badge = _BADGE[String(r.label).toLowerCase()] || '';
+                        return `<div class="flex items-center gap-2 text-xs py-1">
+                            <span class="w-4 text-right text-frost-muted/40 font-mono">${i+1}.</span>
+                            <span class="w-20 truncate font-semibold text-frost-DEFAULT">${badge} ${escapeHTML(String(r.label))}</span>
+                            <div class="flex-1 bg-white/5 rounded-full h-1.5">
+                                <div class="bg-blue-400/70 h-1.5 rounded-full" style="width:${pct}%"></div>
+                            </div>
+                            <span class="text-frost-muted/60 w-14 text-right">${r.jumlah} tweet</span>
+                        </div>`;
+                    }).join('');
+                    intro = renderMd(data.answer) + `<div class="mt-2 flex flex-col gap-0">${listHTML}</div>`;
+                }
+                rows  = [];
+            } else {
+                intro = renderMd(data.answer);
+                rows  = [];
+            }
+
+            if (data.is_error) {
+                intro = `<span class="text-rose-400">${renderMd(data.answer)}</span>`;
+                rows  = [];
+            }
+        } else {
+            // Fallback: backend tidak aktif
+            const isHitung = /berapa|hitung|jumlah|total/i.test(clean);
+            intro = isHitung
+                ? `<span>TJ-AI siap menjawab, tapi <strong>server API tidak aktif</strong>. Jalankan <code class="font-mono text-xs bg-black/10 px-1 rounded">python api/app.py</code> terlebih dahulu.</span>`
+                : `<span>Server API tidak terdeteksi. Jalankan <code class="font-mono text-xs bg-black/10 px-1 rounded">python api/app.py</code> untuk menghubungkan database.</span>`;
+            footer = '';
+        }
+
+        // Simpan konteks untuk chat berkelanjutan
+        const ctx = data && !data.error ? extractCtx(data, data.params) : null;
+        s.messages.push({ role: 'ai', intro, rows, footer, ctx });
+        saveSessions();
+        appendAIResponse(intro, rows, footer);
+    });
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────
+function toggleSidebar(force) {
+    const sb = document.getElementById('chatSidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    const closed = sb.classList.contains('-translate-x-full');
+    const open = typeof force === 'boolean' ? force : closed;
+    sb.classList.toggle('-translate-x-full', !open);
+    bd.classList.toggle('hidden', !open);
+}
+
+// ── UI helpers ────────────────────────────────────────────────────
+function handleSuggestedPrompt(btn, text) {
+    document.querySelectorAll('.prompt-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    processQuestion(text);
+}
+function openGuideModal()  { document.getElementById('guideModal').classList.remove('hidden'); }
+function closeGuideModal() { document.getElementById('guideModal').classList.add('hidden'); }
+const _umBtn  = () => document.getElementById('userMenuBtn');
+const _umDrop = () => document.getElementById('userMenuDropdown');
+function closeUserMenu() { _umDrop()?.classList.add('hidden'); }
+let _toastTimer;
+function showToast(msg) {
+    const box = document.getElementById('toastBox');
+    document.getElementById('toastMessage').textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+}
+function showDatasetToast() { showToast('Database tweet TransJakarta aktif. Jalankan Streamlit untuk koneksi penuh.'); }
+function simulateMic() { showToast('Input suara adalah fitur demo — silakan ketik.'); document.getElementById('userInput').focus(); }
+function escapeHTML(str) {
+    if (typeof str !== 'string') return '';
+    const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+}
+function scrollBottom() {
+    const area = document.getElementById('chatScrollArea');
+    if (area) area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
+}
+function now() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+
+// ── Init ──────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+    loadSessions();
+    renderHistory();
+    renderMessages();
+    // Ambil statistik database dari API (fallback: angka statis)
+    fetch(API_BASE + '/api/stats').then(r => r.ok ? r.json() : null).then(d => {
+        if (d && d.total_tweet != null) {
+            const el = document.getElementById('statTweetCount');
+            if (el) el.textContent = d.total_tweet;
+        }
+    }).catch(() => {});
+    _umBtn()?.addEventListener('click', e => {
+        e.stopPropagation();
+        _umDrop().classList.toggle('hidden');
+    });
+    document.addEventListener('click', closeUserMenu);
+    document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        processQuestion(document.getElementById('userInput').value);
+    });
+    // Escape closes modal, '/' focuses chat input (chat page only)
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            closeGuideModal();
+            closeUserMenu();
+        }
+    });
+    const chatInput = document.getElementById('userInput');
+    if (chatInput) {
+        chatInput.addEventListener('focus', () => chatInput.select?.());
+    }
+});
+</script>
+</body>
+</html>
