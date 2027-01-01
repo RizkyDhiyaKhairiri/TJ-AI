@@ -1,6 +1,6 @@
 # Fly.io configuration for TJ-AI API
-app = "tj-ai-api"
-primary_region = "sin"
+app = "tj-ai"
+primary_region = "iad"
 
 [build]
 
