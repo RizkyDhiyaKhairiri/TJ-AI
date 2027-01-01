@@ -1218,7 +1218,13 @@ function renderMessages() {
 }
 
 // ── Chat API ──────────────────────────────────────────────────────
-const API_BASE = 'http://localhost:8601';
+// Di production (GitHub Pages), API_BASE diambil dari meta tag atau
+// window.TJAI_API_URL yang bisa di-set via env. Fallback ke localhost.
+const API_BASE = (typeof window.TJAI_API_URL !== 'undefined' && window.TJAI_API_URL)
+    ? window.TJAI_API_URL
+    : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:8601'
+        : 'https://tj-ai-api.up.railway.app');  // ganti dengan URL Railway setelah deploy
 
 /** Render markdown ringan: **bold** → <strong>, \n → <br> */
 function renderMd(text) {

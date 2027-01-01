@@ -225,6 +225,8 @@ def chat():
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
+    import os
     init_db()
-    logger.info("TJ-AI API berjalan di http://localhost:8601")
-    app.run(host="0.0.0.0", port=8601, debug=False)
+    port = int(os.environ.get("PORT", 8601))
+    logger.info("TJ-AI API berjalan di http://0.0.0.0:%d", port)
+    app.run(host="0.0.0.0", port=port, debug=False)
